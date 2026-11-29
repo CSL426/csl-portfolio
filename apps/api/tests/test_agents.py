@@ -48,6 +48,41 @@ async def test_adk_agent_unconfigured_returns_friendly_message(
     assert "GOOGLE_API_KEY" not in reply.text
 
 
+class _FailingRunner:
+    """Stands in for InMemoryRunner: sessions work, the model call raises."""
+
+    def __init__(self, exc: Exception) -> None:
+        self.exc = exc
+        self.session_service = self
+
+    async def get_session(self, **_: object) -> object:
+        return object()
+
+    def run_async(self, **_: object) -> object:
+        raise self.exc
+
+
+class _QuotaError(Exception):
+    code = 429
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("exc", "expected"),
+    [(_QuotaError(), "額度"), (RuntimeError("boom"), "暫時無法回覆")],
+)
+async def test_adk_agent_failure_reply_hides_internals(
+    monkeypatch: pytest.MonkeyPatch, exc: Exception, expected: str
+) -> None:
+    agent = GoogleADKAgent()
+    monkeypatch.setattr(agent, "_ensure_runner", lambda: True)
+    agent._runner = _FailingRunner(exc)  # type: ignore[assignment]
+    reply = await agent.handle(AgentContext(user_id="u1", source="test", message="hi"))
+    assert expected in reply.text
+    assert "log" not in reply.text
+    assert "Claude" in reply.text
+
+
 def test_registry_resolve_strips_prefix_even_for_default() -> None:
     agent, payload = registry.resolve("/echo hi", default="echo")
     assert agent.name == "echo"

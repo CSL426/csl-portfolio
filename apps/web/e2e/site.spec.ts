@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 // /api/chat is mocked so timing is controlled and no model is called.
 interface ChatMock {
-  posts: { message: string }[]
+  posts: { message: string; agent?: string }[]
   deletes: number
   statuses: number[]
   delayMs: number
@@ -36,13 +36,34 @@ const messageList = (page: Page) => page.locator('.overflow-y-auto')
 const isFocused = (page: Page) =>
   chatInput(page).evaluate((el) => el === document.activeElement)
 
-test('Gemini is marked as not yet available', async ({ page }) => {
+test('every agent card is marked live', async ({ page }) => {
   await page.goto('/agents')
-  const card = page.locator('li').filter({ has: page.getByRole('heading', { name: 'Gemini' }) })
-  await expect(card.getByText('SOON')).toBeVisible()
+  for (const name of ['Claude', 'Gemini', 'Echo']) {
+    const card = page.locator('li').filter({ has: page.getByRole('heading', { name }) })
+    await expect(card.getByText('LIVE')).toBeVisible()
+  }
+  await expect(page.getByText('SOON')).toHaveCount(0)
 })
 
 test.describe('chat', () => {
+  test('the model picker under the input chooses who answers', async ({ page }) => {
+    const mock = await mockChat(page)
+    await page.goto('/agents')
+    const picker = page.getByLabel('選擇模型')
+    await expect(picker).toHaveValue('claude')
+
+    await chatInput(page).fill('第一句')
+    await chatInput(page).press('Enter')
+    await expect(messageList(page).getByText('回覆 1')).toBeVisible()
+
+    await picker.selectOption('gemini')
+    await chatInput(page).fill('第二句')
+    await chatInput(page).press('Enter')
+    await expect.poll(() => mock.posts.length).toBe(2)
+
+    expect(mock.posts.map((p) => p.agent)).toEqual(['claude', 'gemini'])
+  })
+
   test('keeps focus so messages can be sent with Enter only', async ({ page }) => {
     const mock = await mockChat(page)
     await page.goto('/agents')

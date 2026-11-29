@@ -116,8 +116,12 @@ class GoogleADKAgent(BaseAgent):
                     text = getattr(part, "text", None)
                     if text:
                         final_parts.append(text)
-        except Exception:
+        except Exception as exc:
             logger.exception("adk_run_failed", session_id=session_id)
-            return AgentReply(text="（ADK 執行錯誤，請查看伺服器 log）")
+            # The key sits on a free-tier project, so quota runs out long before
+            # anything else breaks; tell visitors to wait rather than hint at logs.
+            if getattr(exc, "code", None) == 429:
+                return AgentReply(text="（Gemini 免費額度暫時用完，請稍後再試，或換成 Claude）")
+            return AgentReply(text="（Gemini 暫時無法回覆，請稍後再試，或換成 Claude）")
 
         return AgentReply(text="".join(final_parts).strip() or "（模型沒有回覆內容）")

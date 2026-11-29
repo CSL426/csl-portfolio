@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, toValue, type MaybeRefOrGetter } from 'vue'
 
 export interface ChatMessage {
   role: 'user' | 'agent'
@@ -12,7 +12,8 @@ interface ChatResponse {
   extra: Record<string, unknown>
 }
 
-export function useChat(defaultAgent?: string) {
+// `agent` is read on every send, so a picker bound to it switches models mid-chat.
+export function useChat(agent?: MaybeRefOrGetter<string | undefined>) {
   const messages = ref<ChatMessage[]>([])
   const pending = ref(false)
   const error = ref<string | null>(null)
@@ -27,7 +28,7 @@ export function useChat(defaultAgent?: string) {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ message: trimmed, agent: defaultAgent }),
+        body: JSON.stringify({ message: trimmed, agent: toValue(agent) }),
       })
       if (res.status === 429) {
         throw new Error('訊息太頻繁，請稍後再試。')

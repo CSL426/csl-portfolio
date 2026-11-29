@@ -3,6 +3,7 @@ import { nextTick, ref, watch } from 'vue'
 import { useChat } from '@/composables/useChat'
 
 interface AgentPreview {
+  id: string
   name: string
   desc: string
   status: 'coming-soon' | 'live'
@@ -10,23 +11,26 @@ interface AgentPreview {
 
 const agents: AgentPreview[] = [
   {
+    id: 'claude',
     name: 'Claude',
     desc: 'Anthropic Claude Haiku 5.5，回覆快，適合公開聊天。',
     status: 'live',
   },
   {
+    id: 'gemini',
     name: 'Gemini',
-    desc: 'Google Gemini 3.5 Flash-Lite，輕量快速的對話模型。',
-    status: 'coming-soon',
+    desc: 'Google Gemini 3.5 Flash-Lite，走免費方案，對話可能被 Google 用來改進服務。',
+    status: 'live',
   },
-  { name: 'Echo', desc: 'Pipeline 測試，把訊息回傳給你。', status: 'live' },
+  { id: 'echo', name: 'Echo', desc: 'Pipeline 測試，把訊息回傳給你。', status: 'live' },
 ]
 
 const quickQuestions = ['他的技術專長是什麼？', '他做過哪些專案？', 'ai-config 是什麼？', '怎麼聯絡他？']
 
 const input = ref('')
 const inputField = ref<HTMLInputElement | null>(null)
-const { messages, pending, error, send, clear } = useChat()
+const selectedAgent = ref('claude')
+const { messages, pending, error, send, clear } = useChat(selectedAgent)
 
 const messageList = ref<HTMLElement | null>(null)
 
@@ -112,7 +116,7 @@ const pillButton =
       >
         <template v-if="!messages.length">
           <p class="text-[0.875rem] leading-[1.7] text-ink-2">
-            輸入訊息開始對話，或點下面的問題。用 <code>/claude</code> 或 <code>/echo</code> 開頭可以切換 Agent。
+            輸入訊息開始對話，或點下面的問題。輸入框下方可以切換模型。
           </p>
           <div class="flex flex-wrap gap-[0.5rem]">
             <button
@@ -145,23 +149,48 @@ const pillButton =
         </div>
       </div>
 
-      <form class="flex gap-[0.5rem] border-t border-rule px-[1.25rem] py-[0.875rem]" @submit.prevent="onSend">
+      <form
+        class="flex flex-col gap-[0.625rem] border-t border-rule px-[1.25rem] py-[0.875rem]"
+        @submit.prevent="onSend"
+      >
         <input
           ref="inputField"
           v-model="input"
           type="text"
           placeholder="輸入訊息…"
           aria-label="輸入訊息"
-          class="min-w-0 flex-1 rounded-full border border-rule-strong bg-paper px-[1rem] py-[0.5rem] text-[0.9375rem] text-ink placeholder:text-ink-2 focus-visible:border-focus"
+          class="w-full rounded-full border border-rule-strong bg-paper px-[1rem] py-[0.5rem] text-[0.9375rem] text-ink placeholder:text-ink-2 focus-visible:border-focus"
         />
-        <button
-          type="submit"
-          :disabled="pending || !input.trim()"
-          class="bg-ink px-[1.25rem] py-[0.5rem] text-[0.875rem] font-medium text-on-ink hover:bg-ink-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0"
-          :class="pillButton"
-        >
-          {{ pending ? '送出中…' : '送出' }}
-        </button>
+        <div class="flex items-center justify-between gap-[0.5rem]">
+          <!-- A native select keeps keyboard, screen-reader and phone pickers for free. -->
+          <div class="relative">
+            <select
+              v-model="selectedAgent"
+              aria-label="選擇模型"
+              class="cursor-pointer appearance-none rounded-full border border-transparent bg-transparent py-[0.375rem] pl-[0.75rem] pr-[1.75rem] font-mono text-[0.8125rem] text-ink-2 transition-colors duration-[180ms] ease-[var(--ease-out)] hover:bg-surface-subtle hover:text-ink focus-visible:text-ink"
+            >
+              <option v-for="a in agents" :key="a.id" :value="a.id" :disabled="a.status !== 'live'">
+                {{ a.name }}
+              </option>
+            </select>
+            <svg
+              class="pointer-events-none absolute right-[0.75rem] top-1/2 h-[0.375rem] w-auto -translate-y-1/2 text-ink-2"
+              viewBox="0 0 10 6"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <button
+            type="submit"
+            :disabled="pending || !input.trim()"
+            class="bg-ink px-[1.25rem] py-[0.5rem] text-[0.875rem] font-medium text-on-ink hover:bg-ink-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0"
+            :class="pillButton"
+          >
+            {{ pending ? '送出中…' : '送出' }}
+          </button>
+        </div>
       </form>
     </div>
     <p v-if="error" class="mt-[0.75rem] text-[0.8125rem] text-danger" role="alert">{{ error }}</p>
