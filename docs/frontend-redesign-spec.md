@@ -150,7 +150,7 @@
 
 ### 5.1 必須維持相容的 `apps/web/e2e/site.spec.ts` 選擇器
 - `nav` 內連結精確文字：`Home`、`Resume`、`Projects`、`Agents`
-- `/agents`：`li` 包含 `heading` `Gemini` 與文字 `SOON`
+- `/agents`：Claude、Gemini、Echo 三張卡的 `li` 都包含 `heading` 與文字 `LIVE`，頁面沒有 `SOON`
 - `/agents`：輸入框 placeholder `輸入訊息…`、訊息區 `.overflow-y-auto`、使用者氣泡 `.bg-brand-ink`、清除按鈕 `清除`、空狀態 4 個快捷按鈕位於 `.overflow-y-auto` 內
 - `/resume`：按鈕 `官方版 PDF`、`下載 PNG`、`下載 PDF (現場輸出)`、連結 `ATS 版`
 - `/no-such-page`：顯示 `404`
