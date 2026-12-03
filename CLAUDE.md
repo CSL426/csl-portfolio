@@ -11,7 +11,7 @@ apps/web/src/
   pages/        Home / Resume / AtsResume / Projects / Agents / NotFound
   components/   resume/* (ProfileCard, SidebarPanel, ExperienceCard, ResumeSheet …), ui/*
   composables/  useDownload (PDF/PNG export), useChat, useFitScale (A4 → phone)
-  data/         resume.ts (履歷內容), projects.ts (專案作品) — all copy lives here
+  data/         resume.ts (履歷內容), projects.ts (專案作品), agents.ts (/agents 模型與提示) — all copy lives here
   types/        resume.ts, project.ts
 apps/api/server/  FastAPI app: routes/, agents/ (registry + BaseAgent), integrations/line_client
 docs/             架構、部署、履歷規則

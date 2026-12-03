@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { resumeData } from '@/data/resume'
 import { projects } from '@/data/projects'
+import { agents, chatHint, defaultAgentId, quickQuestions } from '@/data/agents'
 
 /**
  * Half-width `,` `;` `:` `(` `)` directly next to a CJK character. The site
@@ -64,5 +65,18 @@ describe('projects data', () => {
       projects.map(({ name, tagline, summary, highlights }) => ({ name, tagline, summary, highlights })),
     ).filter((s) => HALF_WIDTH_NEXT_TO_CJK.test(s))
     expect(offenders).toEqual([])
+  })
+})
+
+describe('agents data', () => {
+  it('uses full-width punctuation inside Chinese copy', () => {
+    const offenders = collectStrings({ agents, quickQuestions, chatHint }).filter((s) =>
+      HALF_WIDTH_NEXT_TO_CJK.test(s),
+    )
+    expect(offenders).toEqual([])
+  })
+
+  it('defaults to an agent visitors can pick', () => {
+    expect(agents.find((a) => a.id === defaultAgentId)?.status).toBe('live')
   })
 })
