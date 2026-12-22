@@ -50,7 +50,15 @@ class Settings(BaseSettings):
     # Claude (Anthropic API key — https://platform.claude.com/settings/keys)
     anthropic_api_key: str | None = Field(default=None)
     # Only for keys not scoped to a single workspace; sent as `anthropic-workspace-id`.
+    # With Workload Identity Federation it names the rule's workspace instead.
     anthropic_workspace_id: str | None = Field(default=None)
+    # Workload Identity Federation (Claude Console "Connect workload" rule). The first two
+    # switch it on and replace the API key; see server/integrations/claude_auth.py.
+    anthropic_federation_rule_id: str | None = Field(default=None)
+    anthropic_organization_id: str | None = Field(default=None)
+    anthropic_service_account_id: str | None = Field(default=None)
+    # Google service account the rule matches; the runtime account mints ID tokens for it.
+    claude_gcp_service_account: str | None = Field(default=None)
     claude_model: str = Field(default="claude-haiku-5-5")
     # low | medium | high | xhigh | max — short chat replies do well at low.
     claude_effort: Literal["low", "medium", "high", "xhigh", "max"] = Field(default="low")
@@ -83,8 +91,12 @@ class Settings(BaseSettings):
         return bool(self.google_api_key)
 
     @property
+    def claude_federation_configured(self) -> bool:
+        return bool(self.anthropic_federation_rule_id and self.anthropic_organization_id)
+
+    @property
     def claude_configured(self) -> bool:
-        return bool(self.anthropic_api_key)
+        return bool(self.anthropic_api_key) or self.claude_federation_configured
 
 
 @lru_cache
