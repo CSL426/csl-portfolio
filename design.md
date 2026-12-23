@@ -71,6 +71,8 @@ Pages use Tailwind arbitrary `rem` values on the same steps. No `px` except
 ## Per-page allowances
 - No hero imagery or enrichment on any page; typography carries the site.
 - Eyebrow kickers are off everywhere.
+- `public/emf-scope/privacy.html` (the EMF Scope app's privacy policy) is a standalone
+  static page: same palette, system fonts, no nav, footer or JavaScript.
 
 ## What pages MUST share
 - The `Spark.dev` wordmark in the N5 pill and the Ft2 footer.

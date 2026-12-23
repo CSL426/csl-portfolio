@@ -283,3 +283,17 @@ test.describe('navigation and downloads', () => {
     await expect(page).toHaveURL(/\/resume\/ats$/)
   })
 })
+
+test.describe('EMF Scope privacy policy', () => {
+  // Google Play links here: it must stay a plain page, not the SPA fallback.
+  test.use({ javaScriptEnabled: false })
+
+  test('is readable at its public URL without JavaScript', async ({ page }) => {
+    const response = await page.goto('/emf-scope/privacy.html')
+    expect(response?.status()).toBe(200)
+    await expect(
+      page.getByRole('heading', { level: 1, name: '電磁場示波器 EMF Scope 隱私權政策' }),
+    ).toBeVisible()
+    await expect(page.getByText('由比比拉布開發')).toBeVisible()
+  })
+})
