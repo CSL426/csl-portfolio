@@ -6,7 +6,6 @@ export const resumeData: ResumeData = {
     nameEn: 'Liao Chi-Shun',
     contacts: [
       { label: 'Email', value: 'spark.cs.liao@gmail.com', href: 'mailto:spark.cs.liao@gmail.com' },
-      { label: 'Phone', value: '0983-967-396', href: 'tel:+886983967396' },
     ],
   },
   education: [
