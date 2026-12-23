@@ -31,6 +31,26 @@ describe('useChat', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/chat/session', { method: 'DELETE' })
   })
 
+  it('drops a reply that arrives after the chat was cleared', async () => {
+    let answer: (res: Response) => void = () => {}
+    const fetchMock = vi.fn((url: string) =>
+      url === '/api/chat'
+        ? new Promise<Response>((resolve) => {
+            answer = resolve
+          })
+        : Promise.resolve(new Response(null, { status: 204 })),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const chat = useChat()
+    const sending = chat.send('hello')
+    await chat.clear()
+    expect(chat.pending.value).toBe(false)
+    answer(new Response(JSON.stringify({ agent: 'gemini', text: 'late', extra: {} }), { status: 200 }))
+    await sending
+    expect(chat.messages.value).toEqual([])
+    expect(chat.error.value).toBeNull()
+  })
+
   it('reports when the server-side conversation could not be cleared', async () => {
     stubFetch(500)
     const chat = useChat()

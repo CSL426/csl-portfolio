@@ -30,7 +30,7 @@ resume/
 │   │   │   ├── pages/        Home / Resume / AtsResume / Projects / Agents / NotFound
 │   │   │   ├── components/   resume/* + ui/*
 │   │   │   ├── composables/  useDownload, useChat, useFitScale
-│   │   │   ├── data/         resume.ts (履歷內容)、projects.ts (專案作品)
+│   │   │   ├── data/         resume.ts (履歷內容)、projects.ts (專案作品)、agents.ts (/agents 模型清單)
 │   │   │   ├── router/
 │   │   │   └── styles/
 │   │   ├── public/           favicon, 履歷 PDF
@@ -137,6 +137,11 @@ class MyAgent(BaseAgent):
 
 `GoogleADKAgent` 包了 ADK 的 `LlmAgent` + `InMemoryRunner`,共用一個 runner、依
 `(source, user_id)` 切 session,所以 LINE 與網頁的對話記憶各自獨立。
+
+跟 Claude 一樣有上限:閒置超過 `ADK_SESSION_TTL_SECONDS`(預設 3600)就丟,最多留
+`ADK_MAX_SESSIONS`(預設 500)個,一段對話超過 `ADK_MAX_TURNS`(預設 20)輪就重開。
+同一個 session 的回合一次跑一個;模型出錯(例如免費額度用完的 429)時,把 ADK 先存進去的
+那句問題還原掉,重試才不會送兩次。清除對話後換新的 ADK session id,還在跑的舊回合寫不進新對話。
 
 **設定**:取得 [AI Studio API key](https://aistudio.google.com/app/apikey) 填到 `.env` 的 `GOOGLE_API_KEY`。
 

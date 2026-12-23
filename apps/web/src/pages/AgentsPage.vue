@@ -1,35 +1,11 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { useChat } from '@/composables/useChat'
-
-interface AgentPreview {
-  id: string
-  name: string
-  desc: string
-  status: 'coming-soon' | 'live'
-}
-
-const agents: AgentPreview[] = [
-  {
-    id: 'claude',
-    name: 'Claude',
-    desc: 'Anthropic Claude Haiku 5.5，回覆快，適合公開聊天。',
-    status: 'live',
-  },
-  {
-    id: 'gemini',
-    name: 'Gemini',
-    desc: 'Google Gemini 3.5 Flash-Lite，走免費方案，對話可能被 Google 用來改進服務。',
-    status: 'live',
-  },
-  { id: 'echo', name: 'Echo', desc: 'Pipeline 測試，把訊息回傳給你。', status: 'live' },
-]
-
-const quickQuestions = ['他的技術專長是什麼？', '他做過哪些專案？', 'ai-config 是什麼？', '怎麼聯絡他？']
+import { agents, chatHint, defaultAgentId, quickQuestions } from '@/data/agents'
 
 const input = ref('')
 const inputField = ref<HTMLInputElement | null>(null)
-const selectedAgent = ref('claude')
+const selectedAgent = ref(defaultAgentId)
 const { messages, pending, error, send, clear } = useChat(selectedAgent)
 
 const messageList = ref<HTMLElement | null>(null)
@@ -115,9 +91,7 @@ const pillButton =
         class="flex max-h-[24rem] min-h-[10rem] flex-col gap-[0.625rem] overflow-y-auto px-[1.25rem] py-[1.25rem]"
       >
         <template v-if="!messages.length">
-          <p class="text-[0.875rem] leading-[1.7] text-ink-2">
-            輸入訊息開始對話，或點下面的問題。輸入框下方可以切換模型。
-          </p>
+          <p class="text-[0.875rem] leading-[1.7] text-ink-2">{{ chatHint }}</p>
           <div class="flex flex-wrap gap-[0.5rem]">
             <button
               v-for="question in quickQuestions"
@@ -163,7 +137,7 @@ const pillButton =
         />
         <div class="flex items-center justify-between gap-[0.5rem]">
           <!-- A native select keeps keyboard, screen-reader and phone pickers for free. -->
-          <div class="relative">
+          <div class="relative transition-transform active:translate-y-px">
             <select
               v-model="selectedAgent"
               aria-label="選擇模型"

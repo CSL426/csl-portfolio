@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     adk_model: str = Field(default="gemini-3.5-flash-lite")
     adk_app_name: str = Field(default="portfolio-server")
     adk_instruction: str = Field(default=_ASSISTANT_INSTRUCTION)
+    adk_max_turns: int = Field(default=20)
+    adk_session_ttl_seconds: int = Field(default=3600)
+    adk_max_sessions: int = Field(default=500)
 
     # Claude (Anthropic API key — https://platform.claude.com/settings/keys)
     anthropic_api_key: str | None = Field(default=None)
