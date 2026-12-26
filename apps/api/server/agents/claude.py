@@ -64,6 +64,18 @@ class ClaudeAgent(BaseAgent):
 
         from anthropic import AsyncAnthropic
 
+        from server.integrations.claude_auth import workload_identity_credentials
+
+        # A federation token is already bound to a workspace and must not send the header.
+        credentials = workload_identity_credentials(self.settings)
+        if credentials is not None:
+            self._client = AsyncAnthropic(
+                credentials=credentials,
+                timeout=_TIMEOUT_SECONDS,
+                max_retries=_MAX_RETRIES,
+            )
+            return self._client
+
         # Only keys that are not scoped to one workspace need this header.
         headers = (
             {"anthropic-workspace-id": self.settings.anthropic_workspace_id}

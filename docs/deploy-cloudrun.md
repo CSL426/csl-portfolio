@@ -106,6 +106,19 @@ gcloud run services update csl-portfolio --region="$REGION" \
 # 金鑰若沒有綁定單一 workspace,再加上 ANTHROPIC_WORKSPACE_ID=wrkspc_...
 ```
 
+不放金鑰、改用 Workload Identity Federation:在 Claude Console 的「Connect workload」建好比對 Google 服務帳號(例如另一個專案的 `claude-caller`)的規則,讓 Cloud Run 的執行身分能替它取 ID token,再把規則上的 ID 設成環境變數。`ANTHROPIC_FEDERATION_RULE_ID` 和 `ANTHROPIC_ORGANIZATION_ID` 有值時就改用聯合登入,不再讀 `ANTHROPIC_API_KEY`,也不帶 workspace 標頭;沒設時照舊用金鑰。
+
+```bash
+CALLER=claude-caller@<共用專案>.iam.gserviceaccount.com
+gcloud iam service-accounts add-iam-policy-binding "$CALLER" \
+  --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
+  --role=roles/iam.serviceAccountOpenIdTokenCreator
+
+gcloud run services update csl-portfolio --region="$REGION" \
+  --update-env-vars=ANTHROPIC_FEDERATION_RULE_ID=fdrl_...,ANTHROPIC_ORGANIZATION_ID=...,ANTHROPIC_SERVICE_ACCOUNT_ID=svac_...,ANTHROPIC_WORKSPACE_ID=wrkspc_...,CLAUDE_GCP_SERVICE_ACCOUNT="$CALLER"
+# 確認聊天正常後再拿掉金鑰:--remove-secrets=ANTHROPIC_API_KEY
+```
+
 用 `--update-*` 而不是 `--set-*`:`--set-env-vars` / `--set-secrets` 會把沒列到的變數全部清掉。`APP_ENV=prod` 讓 log 改成一行一筆 JSON,Cloud Logging 才能依欄位與嚴重程度篩選。
 
 之後每次 GitHub Actions 部署只換 image,**env vars 與 secrets 設定會沿用**,不用重設。LINE bot 金鑰(`LINE_CHANNEL_SECRET` / `LINE_CHANNEL_ACCESS_TOKEN`)之後要用同樣方式掛。
