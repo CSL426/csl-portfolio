@@ -1,0 +1,15 @@
+name: Claude Review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+
+jobs:
+  review:
+    uses: CSL426/pr-review/.github/workflows/review.yml@main
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    with:
+      about: 個人作品集與履歷網站（React＋FastAPI），有訪客可以對話的 AI 助理。最怕履歷匯出跑版、助理說出錯誤或不該公開的個資，以及聊天介面被濫用。
